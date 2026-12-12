@@ -109,7 +109,3 @@ CONFIG_TMPFS_XATTR=y
 # overlay upper; without it they abort with ENOENT.
 CONFIG_IKCONFIG=y
 CONFIG_IKCONFIG_PROC=y
-
-# Persistent 8MB kernel log buffer: keeps the boot log available for
-# post-mortem debugging instead of rotating it away in ~3 minutes.
-CONFIG_LOG_BUF_SHIFT=21

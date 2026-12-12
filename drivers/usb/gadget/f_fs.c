@@ -19,6 +19,7 @@
 /* #define VERBOSE_DEBUG */
 
 #include <linux/blkdev.h>
+#include <linux/errno.h>
 #include <linux/pagemap.h>
 #include <linux/export.h>
 #include <linux/hid.h>
@@ -948,7 +949,12 @@ first_try:
 	mutex_unlock(&epfile->mutex);
 error:
 	kfree(data);
-	if (ret < 0)
+	/*
+	 * -ERESTARTSYS is the normal outcome of an interrupted adb bulk
+	 * transfer.  Logging it at pr_err floods the kernel log (and wakes
+	 * the CPU up) for every single read, so only report real errors.
+	 */
+	if (ret < 0 && ret != -ERESTARTSYS)
 		pr_err("Error: returning %zd value\n", ret);
 	return ret;
 }
