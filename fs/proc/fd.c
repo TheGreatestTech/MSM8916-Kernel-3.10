@@ -13,6 +13,7 @@
 
 #include "internal.h"
 #include "fd.h"
+#include "../mount.h"
 
 static int seq_show(struct seq_file *m, void *v)
 {
@@ -50,6 +51,14 @@ static int seq_show(struct seq_file *m, void *v)
 	if (!ret) {
                 seq_printf(m, "pos:\t%lli\nflags:\t0%o\n",
 			   (long long)file->f_pos, f_flags);
+		/*
+		 * Backport from Linux 4.11 (proc: Add mnt_id to
+		 * /proc/$pid/fdinfo).  Lets user space correlate an fd with
+		 * the mount it refers to; KernelSU metamodules rely on it.
+		 */
+		if (file->f_path.mnt)
+			seq_printf(m, "mnt_id:\t%i\n",
+				   real_mount(file->f_path.mnt)->mnt_id);
 		if (file->f_op->show_fdinfo)
 			ret = file->f_op->show_fdinfo(m, file);
 		fput(file);

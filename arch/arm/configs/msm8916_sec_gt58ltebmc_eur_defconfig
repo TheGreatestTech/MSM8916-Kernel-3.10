@@ -98,3 +98,14 @@ CONFIG_LOCALVERSION_AUTO=n
 # BakaSU
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
+
+# OverlayFS - KernelSU modules use it to overlay /system (backport v18, 3.10)
+CONFIG_OVERLAYFS_FS=y
+# tmpfs xattrs are required so an overlayfs upper can store trusted.overlay.*
+# (KernelSU metamodules use a tmpfs upper).  Without this, tmpfs overlays fail.
+CONFIG_TMPFS_XATTR=y
+# Expose the kernel config as /proc/config.gz.  KernelSU metamodules (e.g.
+# hybrid_mount) read it to probe CONFIG_TMPFS_XATTR before choosing a tmpfs
+# overlay upper; without it they abort with ENOENT.
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y
