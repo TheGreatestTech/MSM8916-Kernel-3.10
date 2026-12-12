@@ -109,3 +109,31 @@ CONFIG_TMPFS_XATTR=y
 # overlay upper; without it they abort with ENOENT.
 CONFIG_IKCONFIG=y
 CONFIG_IKCONFIG_PROC=y
+
+# Drop the kernel debugging overhead.  Nothing on ARM references
+# CONFIG_DEBUG_KERNEL (only parisc/powerpc/blackfin do), but it pulls in:
+#  - DEBUG_PREEMPT: makes the preempt path use the debug (slower) variant of
+#    smp_processor_id() and the debug percpu access path -> cost on every
+#    kernel exit / preempt check, i.e. the hottest path in the kernel.
+#  - SCHED_DEBUG: keeps the scheduler tracepoints live -> cost on every
+#    schedule event.
+#  - DEBUG_SHIRQ / DEBUG_BUGVERBOSE: spurious IRQs at handler registration and
+#    full register dumps on BUG().
+# CONFIG_DEBUG_KERNEL is not set
+# CONFIG_DEBUG_PREEMPT is not set
+# CONFIG_SCHED_DEBUG is not set
+
+# Use the vendor's thermal-aware "lionfish" governor as the kernel default
+# instead of "performance" (which pins the CPU at max frequency).  This is a
+# choice, and this defconfig is merged after the base one, so it wins.
+# CONFIG_CPU_FREQ_DEFAULT_GOV_PERFORMANCE is not set
+CONFIG_CPU_FREQ_DEFAULT_GOV_LIONFISH=y
+# keep the "performance" governor selectable by hand even though it is no
+# longer the default
+CONFIG_CPU_FREQ_GOV_PERFORMANCE=y
+
+# BakaSU links the SELinux symbols it needs directly (static symbol export)
+# instead of resolving them at runtime through /proc/kallsyms, so the kernel
+# does not need to publish every symbol.
+# See https://bakasu.org/guide/manual-integrate#static-symbol-export
+# CONFIG_KALLSYMS_ALL is not set
