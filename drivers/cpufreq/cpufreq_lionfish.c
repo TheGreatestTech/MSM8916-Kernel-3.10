@@ -730,9 +730,23 @@ static int lf_cpufreq_governor_dbs(struct cpufreq_policy *policy,
 			return rc;
 		}
 
+		/*
+		 * The global cpufreq kobject is only created (not added) at
+		 * core_initcall; it is added lazily by the first user.  The
+		 * qcom cpufreq driver creates its policies at subsys_initcall,
+		 * before cpufreq_stats gets here, so make sure the kobject
+		 * exists before creating our sysfs group.  Otherwise
+		 * sysfs_create_group() fails and leaves a half initialized
+		 * governor behind.
+		 */
+		if (!have_governor_per_policy())
+			WARN_ON(cpufreq_get_global_kobject());
+
 		rc = sysfs_create_group(get_governor_parent_kobj(policy),
 				get_sysfs_attr(dbs_data));
 		if (rc) {
+			if (!have_governor_per_policy())
+				cpufreq_put_global_kobject();
 			lf_exit(dbs_data);
 			kfree(dbs_data);
 			return rc;
@@ -770,6 +784,9 @@ static int lf_cpufreq_governor_dbs(struct cpufreq_policy *policy,
 		if (!--dbs_data->usage_count) {
 			sysfs_remove_group(get_governor_parent_kobj(policy),
 					get_sysfs_attr(dbs_data));
+
+			if (!have_governor_per_policy())
+				cpufreq_put_global_kobject();
 
 			if (policy->governor->initialized == 1) {
 				cpufreq_unregister_notifier(dbs_data->cdata->notifier_block,
